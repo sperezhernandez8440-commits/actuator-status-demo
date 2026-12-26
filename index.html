@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Actuator Status | Interactive Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f7;color:#172638;font:16px/1.5 system-ui,-apple-system,sans-serif}main{max-width:760px;margin:64px auto;padding:0 20px}.eyebrow{color:#46617e;font-size:14px;font-weight:700;letter-spacing:2px}h1{font-size:clamp(28px,5vw,40px);margin:12px 0 8px;letter-spacing:-1px}.intro{color:#4e6073;margin:0 0 28px}.card{background:white;border:1px solid #d8e1eb;border-radius:20px;overflow:hidden;box-shadow:0 12px 40px #203d5810}.head{padding:24px;border-bottom:1px solid #e4eaf1}h2{margin:0;font-size:22px}#summary{margin:6px 0 0;color:#526074}.row{padding:22px 24px;border-bottom:1px solid #e4eaf1;display:flex;align-items:center;justify-content:space-between;gap:16px}.name{font-size:18px;font-weight:650}.badge{display:inline-flex;gap:8px;align-items:center;padding:6px 12px;border-radius:8px;font-size:15px;font-weight:700}.fault{color:#a51d2d;background:#ffedf0}.warning{color:#805000;background:#fff3d6}.normal{color:#146443;background:#e5f6ec}.controls{padding:24px;background:#f9fbfd}button{font:inherit;font-weight:600;min-height:44px;border:1px solid #b9c8d6;border-radius:9px;background:white;color:#223b55;padding:9px 14px;cursor:pointer}button:hover{background:#e8eff6}button:focus-visible{outline:3px solid #2563eb;outline-offset:3px}.primary{background:#193e65;color:white;border-color:#193e65}.primary:hover{background:#285581}.buttons{display:flex;gap:10px;flex-wrap:wrap}.hint{font-size:14px;color:#526074;margin:12px 0 0}.explain{margin-top:28px;padding:0 4px}.explain h2{font-size:18px}.explain p{color:#4e6073;margin-top:8px}footer{margin-top:24px;color:#526074;font-size:13px}.mono .badge{background:#e9edf1;color:#172638}.mono .badge span{color:inherit}@media(max-width:450px){main{margin-top:28px}.row{padding:20px 18px}.head,.controls{padding:20px 18px}.buttons button{flex:1}}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">INTERACTIVE DESIGN DEMO</div>
+<h1>Clarity at a glance.</h1>
+<p class="intro">Actuator status, with words and symbols that make every state clear.</p>
+<section class="card" aria-labelledby="heading">
+<div class="head"><h2 id="heading">Actuator Status</h2><p id="summary" role="status" aria-live="polite"></p></div>
+<div id="rows"></div>
+<div class="controls"><div class="buttons"><button id="normal" class="primary">Set all normal</button><button id="reset">Reset example</button><button id="colors" aria-pressed="false">View without color</button></div><p class="hint">Click any status to cycle through Normal, Warning, and Fault.</p></div>
+</section>
+<section class="explain"><h2>Meaning beyond color.</h2><p>Each status pairs a color with a distinct symbol and a clear label. Even without color, you can see what needs attention.</p></section>
+<footer>Simulated data · Design concept only. Example labels interpret the original display’s colors.</footer>
+</main>
+<script>
+const names=['Ailerons','Elevators','Flaps','Rudder'];
+const initial=['Fault','Fault','Normal','Warning'];
+const states=['Normal','Warning','Fault'];
+const symbols={Normal:'✓',Warning:'⚠',Fault:'✕'};
+let values=[...initial];
+function render(){
+ document.getElementById('rows').replaceChildren(...names.map((name,i)=>{
+ const row=document.createElement('div');row.className='row';
+ const label=document.createElement('span');label.className='name';label.textContent=name;
+ const button=document.createElement('button');button.className='badge '+values[i].toLowerCase();button.setAttribute('aria-label',name+': '+values[i]+'. Change status');
+ const symbol=document.createElement('span');symbol.setAttribute('aria-hidden','true');symbol.textContent=symbols[values[i]];button.append(symbol,document.createTextNode(values[i]));
+ button.onclick=()=>{values[i]=states[(states.indexOf(values[i])+1)%3];render();document.querySelectorAll('#rows button')[i].focus()};
+ row.append(label,button);return row;
+ }));
+ const faults=values.filter(s=>s==='Fault').length,warnings=values.filter(s=>s==='Warning').length;
+ document.getElementById('summary').textContent=faults||warnings?`${faults} ${faults===1?'fault':'faults'} · ${warnings} ${warnings===1?'warning':'warnings'}`:'All 4 actuators normal';
+}
+document.getElementById('normal').onclick=()=>{values=names.map(()=> 'Normal');render()};
+document.getElementById('reset').onclick=()=>{values=[...initial];render()};
+document.getElementById('colors').onclick=function(){const active=document.body.classList.toggle('mono');this.setAttribute('aria-pressed',String(active));this.textContent=active?'Restore color':'View without color'};
+render();
+</script>
+</body>
+</html>
